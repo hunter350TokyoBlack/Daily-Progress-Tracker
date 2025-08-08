@@ -12,9 +12,32 @@ export const authenticateToken = async (req, res, next) => {
       return res.status(401).json({ error: "Access token required" });
     }
 
+    // Handle demo token - allow demo user to bypass database authentication
+    if (token === "demo-token-123") {
+      console.log("🎭 Demo user authenticated - using fallback data");
+      req.userId = "demo-user-123";
+      req.user = {
+        _id: "demo-user-123",
+        name: "Demo User",
+        email: "demo@example.com",
+        preferences: {
+          theme: "light",
+          notifications: true,
+          reminderTime: "09:00",
+        },
+        streaks: {
+          current: 12,
+          best: 21,
+          lastActiveDate: new Date(),
+        },
+      };
+      req.isDemo = true; // Flag to indicate demo mode
+      return next();
+    }
+
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    // Check if user still exists
+    // Check if user still exists (only for real users, not demo)
     const user = await User.findById(decoded.userId);
     if (!user) {
       return res.status(401).json({ error: "User not found" });
@@ -22,6 +45,7 @@ export const authenticateToken = async (req, res, next) => {
 
     req.userId = decoded.userId;
     req.user = user;
+    req.isDemo = false;
     next();
   } catch (error) {
     if (error.name === "JsonWebTokenError") {

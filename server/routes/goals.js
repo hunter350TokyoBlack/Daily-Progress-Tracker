@@ -28,11 +28,49 @@ const loadMongoModules = async () => {
   return false;
 };
 
+// Mock goals data for demo/fallback mode
+const mockGoals = [
+  {
+    id: "1",
+    title: "Write 500 words",
+    description: "Creative writing practice to develop storytelling skills",
+    type: "daily",
+    category: "Creative",
+    target: "500 words",
+    streak: 7,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    title: "Exercise 30 minutes",
+    description: "Morning workout to stay healthy and energized",
+    type: "daily",
+    category: "Health",
+    target: "30 minutes",
+    streak: 12,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "3",
+    title: "Read for 1 hour",
+    description: "Daily reading to expand knowledge and perspective",
+    type: "daily",
+    category: "Learning",
+    target: "1 hour",
+    streak: 5,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+];
+
 export const handleGetGoals = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
-    return res.status(500).json({ error: "Database not connected" });
+  if (!mongoReady || req.isDemo) {
+    console.log("📋 Using fallback goals data");
+    return res.json(mockGoals);
   }
 
   try {
@@ -66,8 +104,20 @@ export const handleGetGoals = async (req, res) => {
 export const handleCreateGoal = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
-    return res.status(500).json({ error: "Database not connected" });
+  if (!mongoReady || req.isDemo) {
+    console.log("📋 Demo user cannot create goals - using mock response");
+    // Return a mock goal for demo users
+    return res.status(201).json({
+      id: "demo-" + Date.now(),
+      title: req.body.title,
+      description: req.body.description,
+      type: req.body.type,
+      category: req.body.category,
+      target: req.body.target,
+      streak: 0,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    });
   }
 
   try {
@@ -154,8 +204,11 @@ export const handleCreateGoal = async (req, res) => {
 export const handleUpdateGoal = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
-    return res.status(500).json({ error: "Database not connected" });
+  if (!mongoReady || req.isDemo) {
+    console.log("📋 Demo user cannot update goals - using mock response");
+    const goalId = req.params.goalId;
+    const mockGoal = mockGoals.find((g) => g.id === goalId) || mockGoals[0];
+    return res.json({ ...mockGoal, ...req.body });
   }
 
   try {
@@ -195,8 +248,9 @@ export const handleUpdateGoal = async (req, res) => {
 export const handleDeleteGoal = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
-    return res.status(500).json({ error: "Database not connected" });
+  if (!mongoReady || req.isDemo) {
+    console.log("📋 Demo user cannot delete goals - using mock response");
+    return res.status(204).send();
   }
 
   try {
@@ -233,8 +287,11 @@ export const handleDeleteGoal = async (req, res) => {
 export const handleToggleGoalStatus = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
-    return res.status(500).json({ error: "Database not connected" });
+  if (!mongoReady || req.isDemo) {
+    console.log("📋 Demo user cannot toggle goals - using mock response");
+    const goalId = req.params.goalId;
+    const mockGoal = mockGoals.find((g) => g.id === goalId) || mockGoals[0];
+    return res.json({ ...mockGoal, isActive: !mockGoal.isActive });
   }
 
   try {

@@ -9,12 +9,50 @@ import {
   calculateHabitStrength,
 } from "../utils/analytics.js";
 
+// Mock analytics data for demo/fallback mode
+const mockAnalyticsData = {
+  weeklyCompletion: 78,
+  monthlyCompletion: 82,
+  currentStreak: 12,
+  bestStreak: 21,
+  totalTargetsCompleted: 156,
+  consistencyScore: 85,
+  improvementAreas: ["Weekend consistency", "Evening targets"],
+  strengths: ["Morning routine", "Exercise habits", "Writing practice"],
+  habitStrength: {
+    "Write 500 words": 92,
+    "Exercise 30 minutes": 85,
+    "Read for 1 hour": 78,
+  },
+  weeklyData: [
+    { day: "Mon", completion: 100, completed: 3, total: 3 },
+    { day: "Tue", completion: 67, completed: 2, total: 3 },
+    { day: "Wed", completion: 100, completed: 3, total: 3 },
+    { day: "Thu", completion: 100, completed: 3, total: 3 },
+    { day: "Fri", completion: 33, completed: 1, total: 3 },
+    { day: "Sat", completion: 67, completed: 2, total: 3 },
+    { day: "Sun", completion: 100, completed: 3, total: 3 },
+  ],
+  monthlyTrends: [
+    { week: "Week 1", completion: 85 },
+    { week: "Week 2", completion: 72 },
+    { week: "Week 3", completion: 91 },
+    { week: "Week 4", completion: 78 },
+  ],
+};
+
 export const handleGetAnalytics = async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.id || req.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Authentication required" });
+    }
+
+    // Use fallback data for demo users or when MongoDB is unavailable
+    if (req.isDemo) {
+      console.log("📊 Using fallback analytics data for demo user");
+      return res.json(mockAnalyticsData);
     }
 
     // Calculate all analytics data

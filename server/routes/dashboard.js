@@ -48,7 +48,8 @@ export const handleGetDashboard = async (req, res) => {
   // Check if MongoDB is connected and modules are loaded
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
+  // Use fallback for demo users to avoid database operations
+  if (!mongoReady || req.isDemo) {
     return handleGetDashboardFallback(req, res);
   }
 
@@ -179,7 +180,8 @@ export const handleGetDashboard = async (req, res) => {
 export const handleToggleTarget = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
+  // Use fallback for demo users to avoid database operations
+  if (!mongoReady || req.isDemo) {
     return handleToggleTargetFallback(req, res);
   }
 
