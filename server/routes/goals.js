@@ -207,7 +207,7 @@ export const handleUpdateGoal = async (req, res) => {
   if (!mongoReady || req.isDemo) {
     console.log("📋 Demo user cannot update goals - using mock response");
     const goalId = req.params.goalId;
-    const mockGoal = mockGoals.find(g => g.id === goalId) || mockGoals[0];
+    const mockGoal = mockGoals.find((g) => g.id === goalId) || mockGoals[0];
     return res.json({ ...mockGoal, ...req.body });
   }
 
@@ -290,7 +290,7 @@ export const handleToggleGoalStatus = async (req, res) => {
   if (!mongoReady || req.isDemo) {
     console.log("📋 Demo user cannot toggle goals - using mock response");
     const goalId = req.params.goalId;
-    const mockGoal = mockGoals.find(g => g.id === goalId) || mockGoals[0];
+    const mockGoal = mockGoals.find((g) => g.id === goalId) || mockGoals[0];
     return res.json({ ...mockGoal, isActive: !mockGoal.isActive });
   }
 

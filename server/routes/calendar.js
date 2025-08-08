@@ -45,7 +45,8 @@ const generateMockCalendarData = (month, year) => {
         },
       ],
       mood: ["excellent", "good", "okay"][Math.floor(Math.random() * 3)],
-      highlights: day % 3 === 0 ? ["Great productive day!", "Achieved flow state"] : [],
+      highlights:
+        day % 3 === 0 ? ["Great productive day!", "Achieved flow state"] : [],
     };
   }
 

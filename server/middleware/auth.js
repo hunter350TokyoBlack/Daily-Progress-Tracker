@@ -29,7 +29,7 @@ export const authenticateToken = async (req, res, next) => {
           current: 12,
           best: 21,
           lastActiveDate: new Date(),
-        }
+        },
       };
       req.isDemo = true; // Flag to indicate demo mode
       return next();
