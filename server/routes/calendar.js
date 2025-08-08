@@ -68,8 +68,6 @@ export const handleGetCalendarData = async (req, res) => {
       console.log("📅 Using fallback calendar data for demo user");
       return res.json(generateMockCalendarData(month, year));
     }
-    const month = parseInt(req.query.month);
-    const year = parseInt(req.query.year);
 
     let startDate, endDate;
 
