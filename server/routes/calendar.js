@@ -1,12 +1,72 @@
 import DayEntry from "../models/DayEntry.js";
 import Target from "../models/Target.js";
 
+// Mock calendar data for demo/fallback mode
+const generateMockCalendarData = (month, year) => {
+  const calendarData = {};
+  const today = new Date();
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  for (let day = 1; day <= Math.min(daysInMonth, today.getDate() + 5); day++) {
+    const date = new Date(year, month - 1, day);
+    const dateKey = date.toISOString().split("T")[0];
+
+    calendarData[dateKey] = {
+      date: dateKey,
+      completed: Math.floor(Math.random() * 3) + 1,
+      total: 3,
+      targets: [
+        {
+          id: "1",
+          title: "Write 500 words",
+          description: "Creative writing practice",
+          completed: Math.random() > 0.3,
+          category: "Creative",
+          type: "daily",
+          streak: Math.floor(Math.random() * 10) + 1,
+        },
+        {
+          id: "2",
+          title: "Exercise 30 minutes",
+          description: "Morning workout routine",
+          completed: Math.random() > 0.4,
+          category: "Health",
+          type: "daily",
+          streak: Math.floor(Math.random() * 15) + 1,
+        },
+        {
+          id: "3",
+          title: "Read for 1 hour",
+          description: "Daily reading habit",
+          completed: Math.random() > 0.2,
+          category: "Learning",
+          type: "daily",
+          streak: Math.floor(Math.random() * 8) + 1,
+        },
+      ],
+      mood: ["excellent", "good", "okay"][Math.floor(Math.random() * 3)],
+      highlights: day % 3 === 0 ? ["Great productive day!", "Achieved flow state"] : [],
+    };
+  }
+
+  return calendarData;
+};
+
 export const handleGetCalendarData = async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.id || req.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const month = parseInt(req.query.month) || new Date().getMonth() + 1;
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+
+    // Use fallback data for demo users
+    if (req.isDemo) {
+      console.log("📅 Using fallback calendar data for demo user");
+      return res.json(generateMockCalendarData(month, year));
     }
     const month = parseInt(req.query.month);
     const year = parseInt(req.query.year);

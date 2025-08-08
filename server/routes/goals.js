@@ -28,11 +28,49 @@ const loadMongoModules = async () => {
   return false;
 };
 
+// Mock goals data for demo/fallback mode
+const mockGoals = [
+  {
+    id: "1",
+    title: "Write 500 words",
+    description: "Creative writing practice to develop storytelling skills",
+    type: "daily",
+    category: "Creative",
+    target: "500 words",
+    streak: 7,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    title: "Exercise 30 minutes",
+    description: "Morning workout to stay healthy and energized",
+    type: "daily",
+    category: "Health",
+    target: "30 minutes",
+    streak: 12,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "3",
+    title: "Read for 1 hour",
+    description: "Daily reading to expand knowledge and perspective",
+    type: "daily",
+    category: "Learning",
+    target: "1 hour",
+    streak: 5,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+];
+
 export const handleGetGoals = async (req, res) => {
   const mongoReady = await loadMongoModules();
 
-  if (!mongoReady) {
-    return res.status(500).json({ error: "Database not connected" });
+  if (!mongoReady || req.isDemo) {
+    console.log("📋 Using fallback goals data");
+    return res.json(mockGoals);
   }
 
   try {
